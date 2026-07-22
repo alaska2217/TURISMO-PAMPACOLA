@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pampacolca Digital - Software Turístico & Comercial</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #f4f6f7;
+        }
+        #sidebar {
+            width: 350px;
+            background: #1a252f;
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: #2c3e50;
+            border-bottom: 3px solid #f1c40f; /* Color dorado para resaltar el aspecto comercial */
+        }
+        .sidebar-header h1 {
+            font-size: 1.35rem;
+            margin: 0 0 5px 0;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .sidebar-header p {
+            font-size: 0.85rem;
+            margin: 0;
+            color: #bdc3c7;
+        }
+        
+        /* SECCIÓN PUBLICITARIA (NUEVO) */
+        .seccion-publicidad {
+            background: #111a24;
+            padding: 15px;
+            border-bottom: 1px solid #34495e;
+        }
+        .publi-titulo {
+            font-size: 0.75rem;
+            color: #f1c40f;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .publi-titulo .badge {
+            background: #f1c40f;
+            color: #111a24;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 0.65rem;
+        }
+        .anuncio-card {
+            background: #2c3e50;
+            border: 1px solid #f1c40f;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .anuncio-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(241, 196, 15, 0.2);
+        }
+        .anuncio-nombre {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+        .anuncio-desc {
+            font-size: 0.75rem;
+            color: #bdc3c7;
+            margin-bottom: 5px;
+            line-height: 1.25;
+        }
+        .anuncio-contacto {
+            font-size: 0.7rem;
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        
+        /* BOTÓN DE VENTAS PUBLICITARIAS (NUEVO) */
+        .btn-anunciate {
+            display: block;
+            background: #27ae60;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transition: background 0.2s;
+            margin-top: 5px;
+        }
+        .btn-anunciate:hover {
+            background: #2ecc71;
+        }
+
+        .lista-lugares {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .categoria-titulo {
+            font-size: 0.9rem;
+            color: #3498db;
+            text-transform: uppercase;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #34495e;
+            padding-bottom: 3px;
+            font-weight: bold;
+        }
+        .btn-lugar {
+            display: block;
+            width: 100%;
+            padding: 8px 10px;
+            margin: 4px 0;
+            background: #2c3e50;
+            color: #ecf0f1;
+            border: none;
+            border-radius: 4px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+        .btn-lugar:hover {
+            background: #3498db;
+            color: white;
+            padding-left: 14px;
+        }
+        #map {
+            flex-grow: 1;
+            height: 100%;
+        }
+        
+        /* Popups personalizados para anuncios */
+        .popup-anuncio h3 {
+            margin: 0 0 5px 0;
+            color: #d35400;
+            font-size: 1rem;
+        }
+        .popup-anuncio p {
+            margin: 0 0 8px 0;
+            font-size: 0.85rem;
+            color: #333;
+        }
+        .popup-anuncio .badge-promo {
+            background: #e67e22;
+            color: white;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <h1>Pampacolca Digital</h1>
+            <p>Guía de Turismo y Negocios Locales</p>
+        </div>
+        
+        <!-- SECCIÓN DE ESPACIOS PUBLICITARIOS (PAGO) -->
+        <div class="seccion-publicidad">
+            <div class="publi-titulo">
+                <span>Socios Destacados</span>
+                <span class="badge">Auspiciador</span>
+            </div>
+            
+            <!-- Anuncio 1: Miniván Pampacolca-Arequipa -->
+            <div class="anuncio-card" onclick="enfocarAnuncio(-15.714401, -72.5735235, 'Servicio de Transportes \'El Rápido\'', 'Viajes seguros de Pampacolca a Arequipa en miniván cómoda de color blanco. Salidas programadas los días jueves a las 4:00 PM. ¡Reserva tu asiento con anticipación!')">
+                <div class="anuncio-nombre">🚐 Transp. Pampacolca - Arequipa</div>
+                <div class="anuncio-desc">Miniván moderna. Salidas los Jueves a las 4:00 PM. Viajes cómodos y seguros.</div>
+                <div class="anuncio-contacto">📞 Reservas: 987-654-321</div>
+            </div>
+
+            <!-- Anuncio 2: Helados y Gelatinas Artesanales -->
+            <div class="anuncio-card" onclick="enfocarAnuncio(-15.714200, -72.573200, 'Helados y Gelatinas Artesanales \'Frutiyelo\'', 'Deliciosos marcianitos y vasitos de gelatina hechos a mano con fruta 100% licuada. Sin grumos, textura suave y refrescante sabor natural para toda la familia.')">
+                <div class="anuncio-nombre">🍧 Helados Artesanales Frutiyelo</div>
+                <div class="anuncio-desc">Marcianitos y gelatinas hechos a mano. ¡100% fruta licuada y refrescante!</div>
+                <div class="anuncio-contacto">📍 Pedidos en la Plaza o Delivery</div>
+            </div>
+
+            <!-- Enlace para captar nuevos clientes -->
+            <a href="https://wa.me/51900000000?text=Hola,%20me%20interesa%20anunciar%20mi%20negocio%20en%20el%20mapa%20de%20Pampacolca." target="_blank" class="btn-anunciate">
+                📢 ¡Anuncia tu negocio aquí!
+            </a>
+        </div>
+        
+        <div class="lista-lugares">
+            <!-- CATEGORÍA: ATRACTIVOS TURÍSTICOS -->
+            <div class="categoria-titulo">Atractivos y Paisajes</div>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.6848565, -72.6249301, 'RUINAS DE MAUCALLACTA', 'Importante complejo arqueológico inca y pre-inca a los pies del Coropuna.')">🏰 Ruinas de Maucallacta</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.6635139, -72.6451839, 'AGUAS CALIENTES', 'Baños termomedicinales y relajantes.')">♨️ Aguas Calientes</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.713193, -72.5835891, 'CRISTO BLANCO', 'Imponente mirador con vista panorámica del valle de Pampacolca.')">🗽 Cristo Blanco</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7199896, -72.5624728, 'ARCO DE BIENVENIDA AL DISTRITO DE PAMPACOLCA', 'Punto de ingreso monumental al distrito.')">🚧 Arco de Bienvenida</button>
+
+            <!-- CATEGORÍA: HISTORIA Y RELIGIÓN -->
+            <div class="categoria-titulo">Templos y Fe</div>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7141041, -72.5741212, 'IGLESIA MATRIZ DE PAMPACOLCA', 'Principal templo católico ubicado frente a la Plaza de Armas.')">⛪ Iglesia Matriz</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7109231, -72.5766001, 'IGLESIA VIRGEN DEL CARMEN', 'Templo tradicional del distrito.')">⛪ Iglesia Virgen del Carmen</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7177884, -72.5714304, 'IGLESIA PERPETUO SOCORRO', 'Templo histórico de la localidad.')">⛪ Iglesia Perpetuo Socorro</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.71707, -72.576615, 'IGLESIA DE PUCCRO', 'Capilla ubicada en el sector de Puccro.')">⛪ Iglesia de Puccro</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7182253, -72.5252821, 'SANTUARIO DE LA CRUZ DE YATO', 'Lugar de gran devoción popular.')">⛪ Santuario Cruz de Yato</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7233085, -72.5508638, 'CRUZ DE LLAHUALLAYOC', 'Punto de peregrinación tradicional.')">✝️ Cruz de Llahuallayoc</button>
+
+            <!-- CATEGORÍA: EDUCACIÓN Y COMUNIDAD -->
+            <div class="categoria-titulo">Instituciones</div>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.714401, -72.5735235, 'PLAZA DE ARMAS DE PAMPACOLCA', 'El corazón social y cívico del distrito.')">🌳 Plaza de Armas</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7170089, -72.5710344, 'COLEGIO GLORIOSO JUAN PABLO VIZCARDO Y GUZMAN', 'Emblemática institución educativa del distrito.')">🏫 Col. Juan Pablo Vizcardo</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7148477, -72.5731663, 'ESCUELA 40140', 'Centro educativo de nivel primario.')">🏫 Escuela 40140</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7139234, -72.5732253, 'ESCUELA 40325', 'Centro educativo del distrito.')">🏫 Escuela 40325</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7167457, -72.5803704, 'CEMENTERIO', 'Camposanto general de Pampacolca.')">🪦 Cementerio</button>
+
+            <!-- CATEGORÍA: ANEXOS Y OTROS TEMPLOS -->
+            <div class="categoria-titulo">Anexos, Capillas e Hitos</div>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7124198, -72.5091575, 'CRUCE VIRACO - PAMPACOLCA', 'Desvío vial de acceso al distrito.')">🚗 Cruce Viraco</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7190506, -72.5249038, 'YATO', 'Anexo y campiña tradicional de Yato.')">🏡 Anexo Yato</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7268876, -72.5497138, 'RURUCA', 'Sector rural y de cultivo de Ruruca.')">🏡 Sector Ruruca</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.689364, -72.6061226, 'SAN ANTONIO', 'Anexo agrícola de San Antonio.')">🏡 Anexo San Antonio</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.6888269, -72.604127, 'IGLESIA DE SAN ANTONIO', 'Templo del anexo de San Antonio.')">⛪ Iglesia de San Antonio</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7223954, -72.5714731, 'QUISCATA', 'Anexo rural de Quiscata.')">🏡 Anexo Quiscata</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7253697, -72.5688123, 'IGLESIA SAN ISIDRO', 'Templo dedicado al patrón de los agricultores.')">⛪ Iglesia San Isidro</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7333196, -72.5587935, 'OBRASPAMPA', 'Caserío agrícola de Obraspampa.')">🏡 Anexo Obraspampa</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7334451, -72.5593151, 'IGLESIA OBRASPAMPA', 'Capilla del sector Obraspampa.')">⛪ Iglesia Obraspampa</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7382057, -72.5520802, 'PISCOPAMPA', 'Sector rural y campiña de Piscopampa.')">🏡 Anexo Piscopampa</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7389906, -72.5514365, 'IGLESIA PISCOPAMPA', 'Capilla del sector Piscopampa.')">⛪ Iglesia Piscopampa</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7015747, -72.5802694, 'IGLESIA SANTA LAURA', 'Templo del sector rural de Santa Laura.')">⛪ Iglesia Santa Laura</button>
+            <button class="btn-lugar" onclick="enfocarLugar(-15.7182253, -72.5252821, 'SANTUARIO DE LA CRUZ DE YATO', 'Santuario religioso con hermosas vistas al anexo.')">⛪ Santuario Cruz de Yato</button>
+        </div>
+    </div>
+
+    <!-- Contenedor del Mapa -->
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Inicializar el mapa centrado en la Plaza de Armas
+        var map = L.map('map').setView([-15.714401, -72.5735235], 13);
+
+        // Capa base de mapas (OpenStreetMap estándar, fluida y precisa)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Base de Datos Exacta del archivo KML original (27 Puntos)
+        var puntosKML = [
+            { lat: -15.7124198, lng: -72.5091575, nombre: "CRUCE VIRACO - PAMPACOLCA", desc: "Desvío vial de acceso al distrito." },
+            { lat: -15.7190506, lng: -72.5249038, nombre: "YATO", desc: "Anexo tradicional y fértil del distrito." },
+            { lat: -15.7268876, lng: -72.5497138, nombre: "RURUCA", desc: "Campiña de cultivo local." },
+            { lat: -15.7199896, lng: -72.5624728, nombre: "ARCO DE BIENVENIDA AL DISTRITO DE PAMPACOLCA", desc: "Límite e ingreso monumental al pueblo." },
+            { lat: -15.7170089, lng: -72.5710344, nombre: "COLEGIO GLORIOSO JUAN PABLO VIZCARDO Y GUZMAN", desc: "Emblemático colegio secundario del distrito." },
+            { lat: -15.7144010, lng: -72.5735235, nombre: "PLAZA DE ARMAS DE PAMPACOLCA", desc: "Centro histórico, social y geográfico de la comunidad." },
+            { lat: -15.7148477, lng: -72.5731663, nombre: "ESCUELA 40140", desc: "Institución educativa de nivel primario." },
+            { lat: -15.7139234, lng: -72.5732253, nombre: "ESCUELA 40325", desc: "Institución educativa local." },
+            { lat: -15.7141041, lng: -72.5741212, nombre: "IGLESIA MATRIZ DE PAMPACOLCA", desc: "Templo central y patrimonio del distrito." },
+            { lat: -15.7109231, lng: -72.5766001, nombre: "IGLESIA VIRGEN DEL CARMEN", desc: "Histórico templo tradicional." },
+            { lat: -15.7177884, lng: -72.5714304, nombre: "IGLESIA PERPETUO SOCORRO", desc: "Espacio de culto y tradición." },
+            { lat: -15.7167457, lng: -72.5803704, nombre: "CEMENTERIO", desc: "Camposanto general del distrito." },
+            { lat: -15.7131930, lng: -72.5835891, nombre: "CRUSTO BLANCO", desc: "Mirador con una vista panorámica espectacular de toda la campiña." },
+            { lat: -15.6893640, lng: -72.6061226, nombre: "SAN ANTONIO", desc: "Anexo agrícola rodeado de hermosos andenes." },
+            { lat: -15.6888269, lng: -72.6041270, nombre: "IGLESIA DE SAN ANTONIO", desc: "Capilla del anexo de San Antonio." },
+            { lat: -15.6848565, lng: -72.6249301, nombre: "RUINAS DE MAUCALLACTA", desc: "Gran complejo administrativo y religioso Inca/Pre-Inca asociado al Nevado Coropuna." },
+            { lat: -15.6635139, lng: -72.6451839, nombre: "AGUAS CALIENTES", desc: "Baños termo-medicinales del distrito." },
+            { lat: -15.7233085, lng: -72.5508638, nombre: "CRUZ DE LLAHUALLAYOC", desc: "Punto de peregrinación y tradición andina." },
+            { lat: -15.7253697, lng: -72.5688123, nombre: "IGLESIA SAN ISIDRO", desc: "Capilla dedicada al patrón de los campos de cultivo." },
+            { lat: -15.7223954, lng: -72.5714731, nombre: "QUISCATA", desc: "Sector agrícola de la campiña." },
+            { lat: -15.7333196, lng: -72.5587935, nombre: "OBRASPAMPA", desc: "Anexo tradicional." },
+            { lat: -15.7334451, lng: -72.5593151, nombre: "IGLESIA OBRASPAMPA", desc: "Capilla de la comunidad de Obraspampa." },
+            { lat: -15.7382057, lng: -72.5520802, nombre: "PISCOPAMPA", desc: "Sector de cultivo tradicional." },
+            { lat: -15.7389906, lng: -72.5514365, nombre: "IGLESIA PISCOPAMPA", desc: "Capilla de la campiña de Piscopampa." },
+            { lat: -15.7170700, lng: -72.5766150, nombre: "IGLESIA DE PUCCRO", desc: "Capilla del barrio tradicional de Puccro." },
+            { lat: -15.7015747, lng: -72.5802694, nombre: "IGLESIA SANTA LAURA", desc: "Capilla del sector rural de Santa Laura." },
+            { lat: -15.7182253, lng: -72.5252821, nombre: "SANTUARIO DE LA CRUZ DE YATO", desc: "Santuario religioso con hermosas vistas al anexo." }
+        ];
+
+        var marcadores = {};
+
+        // Dibujar los 27 marcadores estándar
+        puntosKML.forEach(function(punto) {
+            var marker = L.marker([punto.lat, punto.lng]).addTo(map);
+            marker.bindPopup("<div style='font-family: inherit;'><b>" + punto.nombre + "</b><br><span style='color: #555; font-size: 0.85rem;'>" + punto.desc + "</span></div>");
+            
+            var llave = punto.lat + "_" + punto.lng;
+            marcadores[llave] = marker;
+        });
+
+        // Función para enfocar un punto turístico normal
+        function enfocarLugar(lat, lng, nombre, desc) {
+            map.setView([lat, lng], 15);
+            var llave = lat + "_" + lng;
+            if (marcadores[llave]) {
+                marcadores[llave].openPopup();
+            }
+        }
+
+        // Función especial para abrir anuncios publicitarios y destacarlos
+        function enfocarAnuncio(lat, lng, titulo, descripcion) {
+            map.setView([lat, lng], 16); // Hace un zoom más cercano para el patrocinador
+            
+            // Crea un globo informativo temporal y muy llamativo
+            L.popup()
+                .setLatLng([lat, lng])
+                .setContent("<div class='popup-anuncio'><h3>" + titulo + "</h3><p>" + descripcion + "</p><span class='badge-promo'>Socio Destacado</span></div>")
+                .openOn(map);
+        }
+    </script>
+</body>
+</html>
